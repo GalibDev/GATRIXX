@@ -1,0 +1,11 @@
+---
+interface Props { eyebrow: string; title: string; accent?: string; description?: string; href?: string; label?: string; }
+const { eyebrow, title, accent, description, href, label } = Astro.props;
+import Icon from './Icon.astro';
+---
+<div class="section-intro">
+  <p class="eyebrow">{eyebrow}</p>
+  <h2>{title}{accent && <><br/><span>{accent}</span></>}</h2>
+  {description && <p class="description">{description}</p>}
+  {href && <a class="button secondary" href={href}>{label}<Icon name="arrow" size={17}/></a>}
+</div>

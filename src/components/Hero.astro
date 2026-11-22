@@ -1,0 +1,59 @@
+---
+import { slides } from '../data/site';
+import { imageUrl, imageSet } from '../lib/images';
+import Icon from './Icon.astro';
+---
+<section class="hero" aria-label="Welcome to GATRIX" aria-roledescription="carousel">
+  <div class="hero-slides">
+    {slides.map((slide, i) => <div class:list={['hero-slide', { active: i === 0 }]} aria-hidden={i !== 0}>
+      <img src={imageUrl(slide.image, 1280)} srcset={imageSet(slide.image)} sizes="(max-width: 700px) 100vw, 75vw" alt={slide.alt} width="1280" height="680" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'low'}/>
+    </div>)}
+  </div>
+  <div class="hero-wash"></div>
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      <p class="pill">Robotics <b>·</b> Innovation <b>·</b> Brotherhood</p>
+      <h1>GATRIX<small>More Than a Team.<br/>A <span>Brotherhood.</span></small></h1>
+      <p>A journey of ideas, late-night builds, competitions, failures, victories and a team that always grows together — this is GATRIX.</p>
+      <div class="hero-actions"><a class="button primary" href="#about">Explore Our Journey <Icon name="arrow" size={18}/></a><button class="button secondary" data-dialog="story"><span class="play-icon"><Icon name="play" size={12}/></span>Watch Our Story</button></div>
+      <div class="hero-numbers"><div class="mini-avatars"><img src={imageUrl('arafat', 80)} alt="" width="28" height="28"/><img src={imageUrl('tanvir', 80)} alt="" width="28" height="28"/><img src={imageUrl('mehedi', 80)} alt="" width="28" height="28"/></div><div><strong>20+</strong><small>Team Members</small></div><div><strong>15+</strong><small>Projects</small></div><div><strong>10+</strong><small>Events</small></div></div>
+    </div>
+    <div class="slider-controls">
+      <div class="slider-dots" aria-label="Choose a memory">{slides.map((slide, i) => <button aria-label={`Slide ${i + 1}: ${slide.title}`} aria-pressed={i === 0} data-slide={i}></button>)}</div>
+      <div class="slide-caption"><strong id="slide-count">01 / 03</strong><span id="slide-title">{slides[0].title}</span></div>
+      <button class="circle slider-pause" aria-label="Pause slideshow"><Icon name="pause" size={16}/></button>
+      <button class="circle slider-prev" aria-label="Previous memory"><Icon name="chevron" size={20}/></button><button class="circle slider-next" aria-label="Next memory"><Icon name="chevron" size={20}/></button>
+    </div>
+  </div>
+</section>
+<script>
+  import { slides } from '../data/site';
+  const hero = document.querySelector<HTMLElement>('.hero')!;
+  const frames = [...hero.querySelectorAll<HTMLElement>('.hero-slide')];
+  const dots = [...hero.querySelectorAll<HTMLButtonElement>('[data-slide]')];
+  const pause = hero.querySelector<HTMLButtonElement>('.slider-pause')!;
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let current = 0, paused = motion.matches, hovering = false, focused = false, timer: ReturnType<typeof setInterval> | undefined;
+  function show(index: number) {
+    current = (index + frames.length) % frames.length;
+    frames.forEach((frame, i) => { frame.classList.toggle('active', i === current); frame.setAttribute('aria-hidden', String(i !== current)); dots[i].setAttribute('aria-pressed', String(i === current)); });
+    document.querySelector('#slide-count')!.textContent = `0${current + 1} / 0${frames.length}`;
+    document.querySelector('#slide-title')!.textContent = slides[current].title;
+  }
+  function schedule() { clearInterval(timer); if (!paused && !hovering && !focused && !document.hidden) timer = setInterval(() => show(current + 1), 5500); }
+  function updatePause() { pause.setAttribute('aria-label', paused ? 'Play slideshow' : 'Pause slideshow'); pause.innerHTML = paused ? '<span aria-hidden="true">▶</span>' : '<span aria-hidden="true">Ⅱ</span>'; schedule(); }
+  hero.querySelector('.slider-prev')!.addEventListener('click', () => { show(current - 1); schedule(); });
+  hero.querySelector('.slider-next')!.addEventListener('click', () => { show(current + 1); schedule(); });
+  dots.forEach((dot, i) => dot.addEventListener('click', () => { show(i); schedule(); }));
+  pause.addEventListener('click', () => { paused = !paused; updatePause(); });
+  hero.addEventListener('mouseenter', () => { hovering = true; schedule(); });
+  hero.addEventListener('mouseleave', () => { hovering = false; schedule(); });
+  hero.addEventListener('focusin', () => { focused = true; schedule(); });
+  hero.addEventListener('focusout', () => { requestAnimationFrame(() => { focused = hero.contains(document.activeElement); schedule(); }); });
+  document.addEventListener('visibilitychange', schedule);
+  motion.addEventListener('change', () => { paused = motion.matches; updatePause(); });
+  let startX = 0, startY = 0;
+  hero.addEventListener('touchstart', e => { startX = e.changedTouches[0].clientX; startY = e.changedTouches[0].clientY; }, { passive: true });
+  hero.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - startX; const dy = e.changedTouches[0].clientY - startY; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { show(current + (dx < 0 ? 1 : -1)); schedule(); } }, { passive: true });
+  updatePause();
+</script>

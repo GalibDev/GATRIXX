@@ -1,0 +1,98 @@
+---
+import '../styles/global.css';
+import Hero from '../components/Hero.astro';
+import Icon from '../components/Icon.astro';
+import SectionIntro from '../components/SectionIntro.astro';
+import { site, stats, projects, members, events } from '../data/site';
+import { imageUrl, imageSet } from '../lib/images';
+const navigation = [['Home', '#home'], ['About', '#about'], ['Team', '#team'], ['Projects', '#projects'], ['Events', '#events'], ['Achievements', '#achievements'], ['Contact', '#contact']];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="description" content="GATRIX — a Bangladeshi robotics team bringing ideas to life through engineering, innovation, and brotherhood."/>
+    <meta name="theme-color" content="#faf8f6"/>
+    <meta property="og:title" content="GATRIX — More Than a Team. A Brotherhood."/><meta property="og:description" content={site.description}/><meta property="og:type" content="website"/>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+    <title>GATRIX — More Than a Team. A Brotherhood.</title>
+  </head>
+  <body id="home">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <nav class="container nav" aria-label="Main navigation">
+        <a class="brand" href="#home" aria-label="GATRIX home"><svg class="brand-mark" viewBox="0 0 36 34" aria-hidden="true"><path fill="currentColor" d="M11 2h22l-5 7H14l-6 8 6 8h10l4-6H16l5-7h15L25 32H10L0 17Z"/></svg>GATRIX</a>
+        <div class="nav-links" id="navigation">{navigation.map(([label, href], i) => <a class:list={{ selected: i === 0 }} href={href}>{label}</a>)}</div>
+        <div class="nav-actions"><button class="theme-toggle" aria-label="Switch to dark theme"><Icon name="sun" size={21}/></button><a class="button primary join" href="#contact">Join Us <span aria-hidden="true">↗</span></a><button class="menu-toggle" aria-label="Open navigation" aria-controls="navigation" aria-expanded="false"><Icon name="menu"/></button></div>
+      </nav>
+    </header>
+    <main id="main">
+      <Hero/>
+      <div class="container main-content">
+        <section class="about" id="about" aria-labelledby="about-title">
+          <img class="about-image" src={imageUrl('robot-lab')} srcset={imageSet('robot-lab')} sizes="(max-width: 700px) 100vw, 38vw" alt="A robotic arm in the GATRIX innovation lab" width="740" height="380" loading="lazy"/>
+          <div class="about-copy"><p class="eyebrow line">About GATRIX</p><h2 id="about-title">More Than a Team,<br/>A Movement.</h2><p>GATRIX is a collective of passionate engineers, creators, and problem solvers, working together to push the boundaries of robotics and innovation.</p><button class="button secondary" data-dialog="about-details">Learn More <Icon name="arrow" size={17}/></button></div>
+          <div class="values">{[{ icon: 'rocket', title: 'Our Mission', text: 'To innovate and inspire.' }, { icon: 'bulb', title: 'Our Vision', text: 'A smarter, automated and innovative tomorrow.' }, { icon: 'users', title: 'Our Values', text: 'Collaboration, Creativity, and Impact.' }].map(value => <div class="value"><span class="value-icon"><Icon name={value.icon} size={30}/></span><div><h3>{value.title}</h3><p>{value.text}</p></div></div>)}</div>
+        </section>
+        <section class="stats" id="achievements" aria-label="GATRIX in numbers">{stats.map(stat => <div class="stat"><Icon name={stat.icon} size={32}/><div><strong>{stat.value}</strong><p>{stat.label}</p></div></div>)}</section>
+        <section class="showcase projects" id="projects" aria-label="Our projects">
+          <SectionIntro eyebrow="Our Projects" title="Ideas Into" accent="Reality." description="From intelligent robots to smart automation, explore some of our groundbreaking projects." href="#project-list" label="View All Projects"/>
+          <div class="project-grid" id="project-list">{projects.map((project, i) => <article class="project-card"><div class="project-photo"><img src={imageUrl(project.image)} srcset={imageSet(project.image)} sizes="(max-width: 600px) 85vw, 25vw" alt={project.title} width="440" height="260" loading="lazy"/><span class="category">{project.category}</span></div><div class="project-copy"><h3>{project.title}</h3><p>{project.description}</p><button class="circle" aria-label={`Read about ${project.title}`} data-dialog={`project-${i}`}><Icon name="arrow" size={18}/></button></div></article>)}</div>
+        </section>
+        <section class="showcase team" id="team" aria-label="Our team">
+          <SectionIntro eyebrow="Our Team" title="Meet Our" accent="Team." description="A passionate group of engineers, creators, and problem solvers." href="#team-list" label="Explore Team"/>
+          <div class="team-grid" id="team-list">{members.map((member, i) => <button class="member-card" data-dialog={`member-${i}`} aria-label={`Meet ${member.name}, ${member.role}`}><img src={imageUrl(member.image, 400)} alt={member.name} width="230" height="190" loading="lazy"/><div><h3>{member.name}</h3><p>{member.role}</p><span class="member-links" aria-hidden="true"><Icon name="github" size={16}/><b>in</b></span></div></button>)}<button class="more-members" data-dialog="team-details"><strong>+16</strong><span>More Members</span><span class="circle"><Icon name="arrow" size={18}/></span></button></div>
+        </section>
+        <section class="showcase events" id="events" aria-label="Events and highlights">
+          <SectionIntro eyebrow="Our Events" title="Events & Highlights" description="Workshops, competitions, exhibitions and memorable moments of our journey." href="#event-list" label="View All Events"/>
+          <div class="event-grid" id="event-list">{events.map((event, i) => <button class="event-card" data-dialog={`event-${i}`} aria-label={`View ${event.title}`}><img src={imageUrl(event.image)} srcset={imageSet(event.image)} sizes="(max-width: 600px) 85vw, 25vw" alt={event.title} width="440" height="270" loading="lazy"/><time datetime={event.iso}><Icon name="calendar" size={14}/>{event.date}</time><div><h3>{event.title}</h3><p>{event.description}</p></div></button>)}</div>
+        </section>
+      </div>
+    </main>
+    <footer id="contact">
+      <div class="container footer-grid">
+        <div class="footer-brand"><a class="brand" href="#home"><svg class="brand-mark" viewBox="0 0 36 34" aria-hidden="true"><path fill="currentColor" d="M11 2h22l-5 7H14l-6 8 6 8h10l4-6H16l5-7h15L25 32H10L0 17Z"/></svg>GATRIX</a><p>{site.tagline}</p><p>{site.description}</p><a class="social" href={site.github} target="_blank" rel="noopener noreferrer" aria-label="GATRIX website on GitHub"><Icon name="github" size={20}/></a></div>
+        <div><h3>Quick Links</h3><ul>{navigation.map(([label, href]) => <li><a href={href}>{label}</a></li>)}</ul></div>
+        <div><h3>Resources</h3><ul><li><button data-dialog="story">Our Story</button></li><li><a href="#projects">Projects</a></li><li><button data-dialog="faq">FAQ</button></li><li><a href={site.github} target="_blank" rel="noopener noreferrer">Source Code</a></li></ul></div>
+        <div class="connect"><h3>Stay Connected</h3><p>Great things start with a conversation.<br/>Build the future with us.</p><button class="button secondary" data-dialog="join">Join the GATRIX journey <Icon name="arrow" size={18}/></button><p class="reference-note">Content and imagery follow the supplied design. Team details await confirmation.</p></div>
+      </div>
+      <div class="container footer-bottom"><p>© {new Date().getFullYear()} GATRIX. All rights reserved.</p><a class="circle back-top" href="#home" aria-label="Back to top"><Icon name="arrow" size={20}/></a><p>Made with <span class="heart">♥</span> by GATRIX</p></div>
+    </footer>
+    <dialog id="details-dialog" aria-labelledby="dialog-title"><button class="dialog-close circle" aria-label="Close dialog"><Icon name="close" size={20}/></button><p class="eyebrow">The GATRIX journey</p><h2 id="dialog-title"></h2><p id="dialog-body"></p><a class="button primary" href="#contact" id="dialog-contact">Get involved <Icon name="arrow" size={18}/></a></dialog>
+    <script define:vars={{ details: Object.fromEntries([
+      ['story', { title: 'Built together. Remembered forever.', body: 'Our story is in the late nights, the first working prototype, and the friends who stay for one more test. GATRIX brings curious minds together to learn, experiment, and build a smarter future. Explore our team memories in the hero slider, and discover our projects below.' }],
+      ['about-details', { title: 'More Than a Team, A Movement.', body: 'We believe the best engineering starts with curiosity and grows through collaboration. Our interests span autonomous robotics, embedded systems, connected devices, and automation. We learn by building, share what we discover, and make room for the next idea.' }],
+      ['team-details', { title: 'Every builder belongs.', body: 'Behind every project is a wider group of curious engineers, designers, and problem solvers. The team roster shown here follows the reference design; the complete member directory will be added when confirmed.' }],
+      ['join', { title: 'Let’s build what’s next.', body: 'Interested in robotics, design, or software? We would love to connect. Recruitment and official team contact details will be published here when available. In the meantime, explore the projects and visit the website repository through the footer.' }],
+      ['faq', { title: 'Curiosity is the starting point.', body: 'What does GATRIX build? Our interests include robotics, IoT, and automation. Do I need experience? Curiosity and a willingness to learn are a great place to start. How do I join? Official recruitment and contact information will be added after team confirmation.' }],
+      ...projects.map((p, i) => [`project-${i}`, { title: p.title, body: p.detail }]),
+      ...members.map((m, i) => [`member-${i}`, { title: m.name, body: `${m.role} · GATRIX. This profile follows the supplied reference. A full biography and verified social links will be added when available.` }]),
+      ...events.map((e, i) => [`event-${i}`, { title: e.title, body: `${e.date} — ${e.detail}` }]),
+    ]) }}>
+      const dialog = document.querySelector('#details-dialog');
+      let opener;
+      document.querySelectorAll('[data-dialog]').forEach(button => button.addEventListener('click', () => {
+        const content = details[button.dataset.dialog]; if (!content) return;
+        opener = button; document.querySelector('#dialog-title').textContent = content.title; document.querySelector('#dialog-body').textContent = content.body; dialog.showModal();
+      }));
+      document.querySelector('.dialog-close').addEventListener('click', () => dialog.close());
+      document.querySelector('#dialog-contact').addEventListener('click', () => dialog.close());
+      dialog.addEventListener('click', e => { if (e.target === dialog) { const r = dialog.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close(); } });
+      dialog.addEventListener('close', () => opener?.focus());
+    </script>
+    <script>
+      const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle')!;
+      const nav = document.querySelector<HTMLElement>('.nav-links')!;
+      function closeMenu() { toggle.setAttribute('aria-expanded', 'false'); nav.classList.remove('open'); }
+      toggle.addEventListener('click', () => { const open = toggle.getAttribute('aria-expanded') !== 'true'; toggle.setAttribute('aria-expanded', String(open)); nav.classList.toggle('open', open); });
+      nav.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+      document.addEventListener('click', e => { if (!document.querySelector('.nav')!.contains(e.target as Node)) closeMenu(); });
+      const theme = document.querySelector<HTMLButtonElement>('.theme-toggle')!;
+      try { document.documentElement.classList.toggle('dark', localStorage.getItem('gatrix-theme') === 'dark'); } catch {}
+      const updateTheme = () => theme.setAttribute('aria-label', document.documentElement.classList.contains('dark') ? 'Switch to light theme' : 'Switch to dark theme');
+      updateTheme();
+      theme.addEventListener('click', () => { const dark = document.documentElement.classList.toggle('dark'); try { localStorage.setItem('gatrix-theme', dark ? 'dark' : 'light'); } catch {} updateTheme(); });
+    </script>
+  </body>
+</html>
