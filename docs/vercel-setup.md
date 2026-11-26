@@ -37,6 +37,8 @@ Do not prefix server-only variables with `PUBLIC_`. Do not put private credentia
 
 Enable Email/Password in Firebase Auth and create the account matching the approved UID. Add `gatrixx.vercel.app` and any custom domain to Auth → Settings → Authorized domains.
 
+The admin screen also supports **Continue with Google**. Enable Google in Firebase Auth → Sign-in method and choose the project's support email. Google sign-in still requires an approved Firebase UID: if it creates a different account, add that account's verified UID to the server-only `ADMIN_UIDS` list and redeploy. Do not approve accounts by a browser-supplied email address. Popup cancellation, blocked popups, unauthorized domains, and disabled providers show actionable messages.
+
 Create the default Firestore database, then paste [firestore.rules](../firestore.rules) into Firebase Console → Firestore → Rules and Publish. Alternatively:
 
 ```sh

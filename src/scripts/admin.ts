@@ -1,7 +1,7 @@
 import { defaultContent } from '../lib/content';
 import { contentSchema, imageSchema } from '../../shared/content.mjs';
 import { imageUrl } from '../lib/images';
-import type { Auth } from 'firebase/auth';
+import type { Auth, UserCredential } from 'firebase/auth';
 
 type Section = 'projects' | 'members' | 'events' | 'slides' | 'stats' | 'site';
 type Row = Record<string, string>;
@@ -17,6 +17,7 @@ const descriptions: Record<Section, { title: string; single: string; help: strin
 const $ = <T extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
 let content = structuredClone(defaultContent), section: Section = 'projects', revision = 0, dirty = false, preview = false, busy = false;
 let auth: Auth;
+let googleSignIn: (() => Promise<UserCredential>) | undefined;
 let operationVersion = 0;
 const config = {
   apiKey: import.meta.env.PUBLIC_FIREBASE_API_KEY,
@@ -33,6 +34,8 @@ function controls() {
   $('#export').toggleAttribute('disabled', busy);
   $('#add').toggleAttribute('disabled', busy || rows().length >= descriptions[section].max);
   $('#login-form').querySelectorAll('button,input').forEach(el => (el as HTMLButtonElement).disabled = busy);
+  $<HTMLButtonElement>('#google-login').disabled = busy || !googleSignIn;
+  $<HTMLButtonElement>('#reset-password').disabled = busy || !auth;
   $('#records').querySelectorAll('button,input,textarea,select').forEach(el => {
     (el as HTMLInputElement).disabled = busy || (el instanceof HTMLButtonElement && el.dataset.upload === 'true' && preview);
   });
@@ -122,6 +125,10 @@ function errorText(error: unknown) {
   if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') return 'Email or password is incorrect.';
   if (code === 'auth/too-many-requests') return 'Too many attempts. Please try again later.';
   if (code === 'auth/network-request-failed') return 'Connection failed. Check your internet connection.';
+  if (code === 'auth/popup-blocked') return 'Allow pop-ups for this website, then try Google sign-in again.';
+  if (code === 'auth/unauthorized-domain') return 'Add this website domain to Firebase Authentication → Settings → Authorized domains.';
+  if (code === 'auth/operation-not-allowed') return 'Enable Google sign-in in Firebase Authentication → Sign-in method.';
+  if (code === 'auth/account-exists-with-different-credential') return 'This email already uses another sign-in method. Sign in with that method first.';
   if (code === 'aborted') return 'Another admin changed the draft. Export your changes, then reload the draft.';
   if (code === 'permission-denied') return 'Access denied. This account is not an approved administrator.';
   return error instanceof Error ? error.message : 'Something went wrong. Please try again.';
@@ -185,6 +192,17 @@ $('#login-form').addEventListener('submit', async event => {
   event.preventDefault(); if (!auth || busy) return; const form = new FormData(event.currentTarget as HTMLFormElement); setBusy(true); message('Signing in…');
   try { const { signInWithEmailAndPassword } = await import('firebase/auth'); await signInWithEmailAndPassword(auth, String(form.get('email')).trim(), String(form.get('password'))); $<HTMLFormElement>('#login-form').reset(); } catch (error) { message(errorText(error), true); } finally { setBusy(false); }
 });
+$('#google-login').addEventListener('click', async () => {
+  if (!googleSignIn || busy) return;
+  setBusy(true); message('Opening Google sign-in…');
+  try {
+    await googleSignIn();
+  } catch (error) {
+    const code = (error as { code?: string }).code;
+    if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') message('Google sign-in cancelled.');
+    else message(errorText(error), true);
+  } finally { setBusy(false); }
+});
 $('#reset-password').addEventListener('click', async () => {
   const email = $<HTMLInputElement>('input[name="email"]'); if (!email.value || !email.checkValidity()) { email.reportValidity(); message('Enter your email address first.', true); return; }
   if (busy) return; setBusy(true);
@@ -199,6 +217,10 @@ async function init() {
     const [{ initializeApp }, authSdk] = await Promise.all([import('firebase/app'), import('firebase/auth')]);
     const app = initializeApp(config); auth = authSdk.getAuth(app);
     await authSdk.setPersistence(auth, authSdk.browserSessionPersistence);
+    const googleProvider = new authSdk.GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: 'select_account' });
+    googleSignIn = () => authSdk.signInWithPopup(auth, googleProvider);
+    controls();
     authSdk.onAuthStateChanged(auth, async user => {
       const operation = ++operationVersion; $('#workspace').hidden = true; $('#logout').hidden = !user; $('#login').hidden = !!user; dirty = false;
       if (!user) { content = structuredClone(defaultContent); revision = 0; $('#records').replaceChildren(); setBusy(false); message(''); return; }
