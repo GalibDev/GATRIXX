@@ -7,12 +7,14 @@
     "dev": "astro dev --host 0.0.0.0",
     "build": "astro check && astro build",
     "preview": "astro preview --host 0.0.0.0",
-    "test": "node --test tests/admin.test.mjs"
+    "test": "node --test tests/admin.test.mjs tests/admin-api.test.mjs",
+    "dev:vercel": "npx vercel dev"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.0",
     "astro": "^7.4.13",
     "firebase": "^13.4.0",
+    "firebase-admin": "^14.5.1",
     "tailwindcss": "^4.1.0",
     "zod": "^4.6.7"
   },
@@ -23,5 +25,8 @@
   },
   "overrides": {
     "@grpc/grpc-js": "^1.14.7"
+  },
+  "engines": {
+    "node": "24.x"
   }
 }

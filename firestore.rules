@@ -6,10 +6,10 @@ service cloud.firestore {
       allow list, write: if false;
     }
     match /content/draft {
-      allow get: if request.auth != null && request.auth.token.admin == true;
+      allow get: if false;
       allow list, write: if false;
     }
-    // All writes go through authenticated, validating Cloud Functions.
+    // Draft reads and all writes go through the authenticated Vercel Admin API.
     match /{document=**} { allow read, write: if false; }
   }
 }

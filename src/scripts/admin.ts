@@ -1,9 +1,7 @@
 import { defaultContent } from '../lib/content';
-import { contentSchema, imageSchema } from '../../functions/shared/content.mjs';
+import { contentSchema, imageSchema } from '../../shared/content.mjs';
 import { imageUrl } from '../lib/images';
 import type { Auth } from 'firebase/auth';
-import type { Firestore } from 'firebase/firestore/lite';
-import type { Functions } from 'firebase/functions';
 
 type Section = 'projects' | 'members' | 'events' | 'slides' | 'stats' | 'site';
 type Row = Record<string, string>;
@@ -18,7 +16,7 @@ const descriptions: Record<Section, { title: string; single: string; help: strin
 };
 const $ = <T extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
 let content = structuredClone(defaultContent), section: Section = 'projects', revision = 0, dirty = false, preview = false, busy = false;
-let auth: Auth, db: Firestore, functions: Functions;
+let auth: Auth;
 let operationVersion = 0;
 const config = {
   apiKey: import.meta.env.PUBLIC_FIREBASE_API_KEY,
@@ -124,16 +122,23 @@ function errorText(error: unknown) {
   if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') return 'Email or password is incorrect.';
   if (code === 'auth/too-many-requests') return 'Too many attempts. Please try again later.';
   if (code === 'auth/network-request-failed') return 'Connection failed. Check your internet connection.';
-  if (code === 'functions/aborted') return 'Another admin changed the draft. Export your changes, then reload the draft.';
-  if (code === 'permission-denied' || code === 'functions/permission-denied') return 'Access denied. This account needs the admin claim.';
+  if (code === 'aborted') return 'Another admin changed the draft. Export your changes, then reload the draft.';
+  if (code === 'permission-denied') return 'Access denied. This account is not an approved administrator.';
   return error instanceof Error ? error.message : 'Something went wrong. Please try again.';
 }
-async function call<T>(name: string, data: unknown = {}): Promise<T> { const { httpsCallable } = await import('firebase/functions'); return (await httpsCallable<unknown, T>(functions, name)(data)).data; }
+async function call<T>(action: string, data: unknown = {}): Promise<T> {
+  if (!auth?.currentUser) throw new Error('Sign in to continue.');
+  const token = await auth.currentUser.getIdToken();
+  const response = await fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ action, data }), signal: AbortSignal.timeout(30000) });
+  if (!(response.headers.get('content-type') ?? '').includes('application/json')) throw new Error('Admin API is unavailable. Deploy the latest code to Vercel or use vercel dev locally.');
+  const result = await response.json();
+  if (!response.ok || result.error) throw Object.assign(new Error(result.error?.message ?? 'Admin request failed.'), { code: result.error?.code });
+  return result.data as T;
+}
 async function loadDraft() {
-  const { getDoc, doc } = await import('firebase/firestore/lite');
-  const snapshot = await getDoc(doc(db, 'content', 'draft'));
-  content = snapshot.exists() ? contentSchema.parse(snapshot.data().content) : structuredClone(defaultContent);
-  revision = snapshot.data()?.revision ?? 0; dirty = !snapshot.exists(); render();
+  const snapshot = await call<{ content: unknown; revision: number }>('getDraft');
+  content = snapshot.content ? contentSchema.parse(snapshot.content) : structuredClone(defaultContent);
+  revision = snapshot.revision; dirty = !snapshot.content; render();
   $('#mode-notice').hidden = false;
   $('#mode-notice').textContent = dirty ? 'Start with the current reference content. Save your first draft, then publish when ready.' : `Draft revision ${revision} loaded. Your changes stay private until you publish.`;
 }
@@ -191,16 +196,15 @@ async function init() {
   if (!configured) { $('#setup').hidden = false; return; }
   $('#login').hidden = false; message('Connecting securely…');
   try {
-    const [{ initializeApp }, authSdk, { getFirestore }, { getFunctions }] = await Promise.all([import('firebase/app'), import('firebase/auth'), import('firebase/firestore/lite'), import('firebase/functions')]);
-    const app = initializeApp(config); auth = authSdk.getAuth(app); db = getFirestore(app); functions = getFunctions(app, import.meta.env.PUBLIC_FIREBASE_FUNCTIONS_REGION || 'asia-south1');
+    const [{ initializeApp }, authSdk] = await Promise.all([import('firebase/app'), import('firebase/auth')]);
+    const app = initializeApp(config); auth = authSdk.getAuth(app);
     await authSdk.setPersistence(auth, authSdk.browserSessionPersistence);
     authSdk.onAuthStateChanged(auth, async user => {
       const operation = ++operationVersion; $('#workspace').hidden = true; $('#logout').hidden = !user; $('#login').hidden = !!user; dirty = false;
       if (!user) { content = structuredClone(defaultContent); revision = 0; $('#records').replaceChildren(); setBusy(false); message(''); return; }
       setBusy(true);
       try {
-        const token = await user.getIdTokenResult(true); if (operation !== operationVersion) return;
-        if (token.claims.admin !== true) { await authSdk.signOut(auth); message('This account is not an administrator. Ask the project owner to grant access.', true); return; }
+        await user.getIdToken(true); if (operation !== operationVersion) return;
         await loadDraft(); if (operation !== operationVersion) return;
         $('#identity').textContent = `Signed in as ${user.email ?? 'administrator'}`; $('#workspace').hidden = false; message('');
       } catch (error) { message(errorText(error), true); } finally { if (operation === operationVersion) setBusy(false); }

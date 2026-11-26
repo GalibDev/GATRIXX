@@ -1,6 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
 
-export function isAdmin(auth) { return !!auth?.uid && auth.token?.admin === true; }
 export function validRevision(value) { return Number.isSafeInteger(value) && value >= 0; }
 export function uploadParameters(cloudName, apiKey, secret, now = Date.now()) {
   const timestamp = Math.floor(now / 1000);

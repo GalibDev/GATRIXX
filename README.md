@@ -17,9 +17,9 @@ For Vercel, import this GitHub repository and follow [Vercel setup](docs/vercel-
 
 ## Update content
 
-Open `/admin/` to manage projects, members, events, hero memories, statistics, site text, and contact settings. The panel supports Firebase email/password login, administrator claims, private drafts, Cloudinary uploads, ordering, removal, JSON export, and publishing through a build hook. Without configuration it offers an explicitly labelled in-memory editor preview.
+Open `/admin/` to manage projects, members, events, hero memories, statistics, site text, and contact settings. The panel uses Firebase email/password login and a Vercel `/api/admin` backend with a server-side UID allowlist, private drafts, Cloudinary uploads, ordering, removal, JSON export, and publishing through a build hook. Without configuration it offers an explicitly labelled in-memory editor preview.
 
-See [admin setup](docs/admin-setup.md) for Firebase, Cloudinary, permissions, and deployment setup. No Firebase project or Cloudinary credentials have been configured yet. Live persistence and uploads require those accounts.
+See [Vercel setup](docs/vercel-setup.md) for Firebase service-account credentials, approved UID, Cloudinary secrets, and deploy hook variables. No Firebase Functions or Secret Manager is used. Public project configuration is prepared locally; live persistence and uploads require server secrets in your Vercel dashboard.
 
 `src/data/site.ts` supplies initial reference content. When Firebase is configured, the public homepage reads the published Firestore snapshot **at build time**, keeping the Firebase SDK off the public page. Saved drafts remain private. Styling and responsive breakpoints are in `src/styles/global.css`.
 

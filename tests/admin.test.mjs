@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { contentSchema, imageSchema } from '../functions/shared/content.mjs';
-import { isAdmin, validRevision, uploadParameters } from '../functions/shared/security.mjs';
+import { contentSchema, imageSchema } from '../shared/content.mjs';
+import { validRevision, uploadParameters } from '../shared/security.mjs';
+import { authorizedAdmin } from '../server/admin-api.mjs';
 import { site, slides, stats, projects, members, events } from '../src/data/site.ts';
 const fixture = () => structuredClone({ site, slides, stats, projects, members, events });
 
@@ -21,9 +22,11 @@ test('rejects script URLs, external image hosts, and deceptive Cloudinary hostna
   assert.equal(imageSchema.safeParse('https://res.cloudinary.com/my-cloud/image/upload/v1/gatrix/photo.jpg').success, true);
   const data = fixture(); data.site.joinUrl = 'javascript:alert(1)'; assert.equal(contentSchema.safeParse(data).success, false);
 });
-test('admin checks require both identity and a literal boolean claim', () => {
-  for (const auth of [null, {}, { uid: 'user' }, { uid: 'user', token: { admin: 'true' } }, { token: { admin: true } }, { uid: 'user', token: { admin: false } }]) assert.equal(isAdmin(auth), false);
-  assert.equal(isAdmin({ uid: 'admin', token: { admin: true } }), true);
+test('admin checks require verified identity and allowlist membership or a literal claim', () => {
+  for (const token of [null, {}, { uid: 'user' }, { uid: 'user', admin: 'true' }, { admin: true }, { uid: 'user', admin: false }]) assert.equal(authorizedAdmin(token, {}), false);
+  assert.equal(authorizedAdmin({ uid: 'admin', admin: true }, {}), true);
+  assert.equal(authorizedAdmin({ uid: 'owner' }, { ADMIN_UIDS: 'one, owner, two' }), true);
+  assert.equal(authorizedAdmin({ uid: 'owner-other' }, { ADMIN_UIDS: 'owner' }), false);
 });
 test('revision validation rejects negative, fractional, and unsafe values', () => {
   for (const revision of [-1, 0.5, '1', undefined, NaN, Number.MAX_SAFE_INTEGER + 1]) assert.equal(validRevision(revision), false);

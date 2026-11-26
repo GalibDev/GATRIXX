@@ -1,5 +1,5 @@
 import { defaultContent, type SiteContent } from './content';
-import { contentSchema } from '../../functions/shared/content.mjs';
+import { contentSchema } from '../../shared/content.mjs';
 
 type FirestoreValue = { stringValue?: string; integerValue?: string; doubleValue?: number; booleanValue?: boolean; nullValue?: null; arrayValue?: { values?: FirestoreValue[] }; mapValue?: { fields?: Record<string, FirestoreValue> } };
 export function decodeFirestore(value: FirestoreValue): unknown {
