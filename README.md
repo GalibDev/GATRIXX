@@ -13,6 +13,8 @@ npm run preview
 
 Deploy `dist/` to any static host. Build runs Astro's TypeScript diagnostics first.
 
+For Vercel, import this GitHub repository and follow [Vercel setup](docs/vercel-setup.md). Build settings and admin response headers are included in `vercel.json`.
+
 ## Update content
 
 Open `/admin/` to manage projects, members, events, hero memories, statistics, site text, and contact settings. The panel supports Firebase email/password login, administrator claims, private drafts, Cloudinary uploads, ordering, removal, JSON export, and publishing through a build hook. Without configuration it offers an explicitly labelled in-memory editor preview.

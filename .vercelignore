@@ -1,0 +1,8 @@
+.env*
+.firebase/
+.git/
+node_modules/
+dist/
+functions/.env*
+functions/node_modules/
+*-debug.log
