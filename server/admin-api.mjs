@@ -43,7 +43,7 @@ export function createAdminHandler({ getServices, env = process.env, fetcher = f
       const actions = ['getDraft', 'saveDraft', 'signImageUpload', 'publishContent'];
       if (!actions.includes(body.action)) fail(400, 'invalid-argument', 'Unknown admin action.');
       let services;
-      try { services = getServices(); } catch { fail(503, 'failed-precondition', 'Firebase server credentials are not configured correctly.'); }
+      try { services = await getServices(); } catch { fail(503, 'failed-precondition', 'Firebase server credentials are not configured correctly.'); }
       let token;
       try { token = await services.auth.verifyIdToken(bearer[1], true); } catch { fail(401, 'unauthenticated', 'Your session expired or was revoked. Sign in again.'); }
       if (!authorizedAdmin(token, env)) fail(403, 'permission-denied', 'This account is not an approved administrator.');

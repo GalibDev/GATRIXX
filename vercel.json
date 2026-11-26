@@ -4,7 +4,7 @@
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "functions": { "api/admin.js": { "maxDuration": 30 } },
+  "functions": { "api/admin.js": { "maxDuration": 30, "includeFiles": "{server,shared}/**" } },
   "headers": [
     {
       "source": "/admin/:path*",
