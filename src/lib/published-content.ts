@@ -14,6 +14,7 @@ export function decodeFirestore(value: FirestoreValue): unknown {
 
 // Build-time only. Firebase SDK is never shipped on the public homepage.
 export async function loadPublishedContent(): Promise<SiteContent> {
+  if (import.meta.env.CONTENT_SOURCE === 'local') return defaultContent;
   const project = import.meta.env.PUBLIC_FIREBASE_PROJECT_ID;
   if (!project) return defaultContent;
   const response = await fetch(`https://firestore.googleapis.com/v1/projects/${encodeURIComponent(project)}/databases/(default)/documents/content/published`, { signal: AbortSignal.timeout(15000) });

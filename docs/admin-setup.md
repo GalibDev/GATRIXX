@@ -56,6 +56,8 @@ firebase deploy --only firestore:rules,functions
 npm run build
 ```
 
+After creating the database and deploying the rules, set `CONTENT_SOURCE=firebase` in `.env` and your host's build environment. During initial setup `CONTENT_SOURCE=local` keeps the homepage using reference content while Firebase login configuration is added; saved/published CMS changes will not appear on the homepage until this switch is made.
+
 Deploy `dist/` using your chosen host. `firebase.json` also includes optional Firebase Hosting configuration, but Firebase Hosting alone does not supply an automatic build hook: wire a secured CI trigger if using that host. Do not point `DEPLOY_HOOK_URL` at a normal website page.
 
 **Save draft** validates and stores a private `content/draft` document. Revision checks prevent one admin silently overwriting another admin's draft. **Publish changes** requires a saved draft, confirmation, and a deployment hook. The function validates the draft again, copies it to `content/published`, and requests the host build. The homepage reads only that published snapshot at build time. Visitors do not load the Firebase SDK or wait for Firestore.
