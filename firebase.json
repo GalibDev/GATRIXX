@@ -1,0 +1,7 @@
+{
+  "functions": [{ "source": "functions", "codebase": "gatrix", "ignore": ["node_modules", ".env*", "scripts", "*.log"] }],
+  "firestore": { "rules": "firestore.rules" },
+  "hosting": { "public": "dist", "ignore": ["firebase.json", "**/.*", "**/node_modules/**"], "cleanUrls": true,
+    "headers": [{ "source": "/admin{,/**}", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }, { "key": "Cache-Control", "value": "no-store" }] }]
+  }
+}

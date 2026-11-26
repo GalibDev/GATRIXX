@@ -4,3 +4,7 @@ dist/
 .env
 .env.*
 !.env.example
+.firebase/
+*-debug.log
+functions/.env*
+!functions/.env.example

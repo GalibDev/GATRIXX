@@ -2,6 +2,14 @@ export const site = {
   name: 'GATRIX', tagline: 'Engineering the Future.',
   description: 'A Bangladeshi robotics team, building innovation for a better tomorrow.',
   github: 'https://github.com/GalibDev/GATRIXX',
+  contactEmail: '', joinUrl: '',
+  heroDescription: 'A journey of ideas, late-night builds, competitions, failures, victories and a team that always grows together — this is GATRIX.',
+  aboutTitle: 'More Than a Team, A Movement.',
+  aboutDescription: 'GATRIX is a collective of passionate engineers, creators, and problem solvers, working together to push the boundaries of robotics and innovation.',
+  aboutImage: 'robot-lab',
+  storyTitle: 'Built together. Remembered forever.',
+  storyBody: 'Our story is in the late nights, the first working prototype, and the friends who stay for one more test. GATRIX brings curious minds together to learn, experiment, and build a smarter future. Explore our team memories in the hero slider, and discover our projects below.',
+  moreMembers: '+16',
 };
 // Reference content transcribed from the supplied design. Confirm before launch.
 export const stats = [

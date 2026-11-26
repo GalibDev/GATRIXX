@@ -15,7 +15,11 @@ Deploy `dist/` to any static host. Build runs Astro's TypeScript diagnostics fir
 
 ## Update content
 
-Edit `src/data/site.ts` for members, projects, memories, event dates, statistics, and repository link. Dialog content is in `src/pages/index.astro`. Styling and responsive breakpoints are in `src/styles/global.css`.
+Open `/admin/` to manage projects, members, events, hero memories, statistics, site text, and contact settings. The panel supports Firebase email/password login, administrator claims, private drafts, Cloudinary uploads, ordering, removal, JSON export, and publishing through a build hook. Without configuration it offers an explicitly labelled in-memory editor preview.
+
+See [admin setup](docs/admin-setup.md) for Firebase, Cloudinary, permissions, and deployment setup. No Firebase project or Cloudinary credentials have been configured yet. Live persistence and uploads require those accounts.
+
+`src/data/site.ts` supplies initial reference content. When Firebase is configured, the public homepage reads the published Firestore snapshot **at build time**, keeping the Firebase SDK off the public page. Saved drafts remain private. Styling and responsive breakpoints are in `src/styles/global.css`.
 
 The names, statistics, dates, and photos are reference content from the provided screenshot, not independently verified. Replace or confirm them before public launch. No official contact address, recruitment URL, video, or newsletter service was supplied; the site clearly describes pending contact details rather than accepting submissions without a backend.
 

@@ -1,0 +1,39 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { contentSchema, imageSchema } from '../functions/shared/content.mjs';
+import { isAdmin, validRevision, uploadParameters } from '../functions/shared/security.mjs';
+import { site, slides, stats, projects, members, events } from '../src/data/site.ts';
+const fixture = () => structuredClone({ site, slides, stats, projects, members, events });
+
+test('reference content is valid and plain text is preserved without execution', () => {
+  const value = fixture(); value.projects[0].title = '<script>alert(1)</script>';
+  assert.equal(contentSchema.parse(value).projects[0].title, value.projects[0].title);
+});
+test('rejects empty hero, oversize collections, unknown settings, invalid calendar dates', () => {
+  for (const mutate of [data => { data.slides = []; }, data => { data.projects = Array(25).fill(data.projects[0]); }, data => { data.site.admin = true; }, data => { data.events[0].iso = '2026-02-30'; }]) {
+    const value = fixture(); mutate(value); assert.equal(contentSchema.safeParse(value).success, false);
+  }
+});
+test('rejects script URLs, external image hosts, and deceptive Cloudinary hostnames', () => {
+  for (const value of ['javascript:alert(1)', 'https://example.com/x.jpg', 'https://res.cloudinary.com.evil.com/demo/image/upload/x.jpg', 'https://res.cloudinary.com@evil.com/demo/image/upload/x.jpg', '../secret']) assert.equal(imageSchema.safeParse(value).success, false);
+  assert.equal(imageSchema.safeParse('robot-lab').success, true);
+  assert.equal(imageSchema.safeParse('https://res.cloudinary.com/my-cloud/image/upload/v1/gatrix/photo.jpg').success, true);
+  const data = fixture(); data.site.joinUrl = 'javascript:alert(1)'; assert.equal(contentSchema.safeParse(data).success, false);
+});
+test('admin checks require both identity and a literal boolean claim', () => {
+  for (const auth of [null, {}, { uid: 'user' }, { uid: 'user', token: { admin: 'true' } }, { token: { admin: true } }, { uid: 'user', token: { admin: false } }]) assert.equal(isAdmin(auth), false);
+  assert.equal(isAdmin({ uid: 'admin', token: { admin: true } }), true);
+});
+test('revision validation rejects negative, fractional, and unsafe values', () => {
+  for (const revision of [-1, 0.5, '1', undefined, NaN, Number.MAX_SAFE_INTEGER + 1]) assert.equal(validRevision(revision), false);
+  assert.equal(validRevision(0), true); assert.equal(validRevision(12), true);
+});
+test('upload signature covers restrictive parameters without exposing the secret', () => {
+  const secret = 'test-only-secret'; const result = uploadParameters('test-cloud', 'public-key', secret, 1700000000000);
+  const { signature, api_key, cloud_name, ...signed } = result;
+  const expected = createHash('sha1').update(Object.keys(signed).sort().map(key => `${key}=${signed[key]}`).join('&') + secret).digest('hex');
+  assert.equal(signature, expected); assert.equal(result.overwrite, 'false'); assert.equal(result.upload_preset, 'gatrix_admin');
+  assert.match(result.public_id, /^gatrix\/[\w-]+$/); assert.equal(result.timestamp, '1700000000'); assert.equal(JSON.stringify(result).includes(secret), false);
+  assert.notEqual(uploadParameters('test-cloud', 'key', secret).public_id, result.public_id);
+});
