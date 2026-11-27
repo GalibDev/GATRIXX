@@ -3,10 +3,11 @@ import '../styles/global.css';
 import Hero from '../components/Hero.astro';
 import Icon from '../components/Icon.astro';
 import SectionIntro from '../components/SectionIntro.astro';
+import NoticeBoard from '../components/NoticeBoard.astro';
 import { loadPublishedContent } from '../lib/published-content';
-const { site, stats, projects, members, events, slides } = await loadPublishedContent();
+const { site, stats, projects, members, events, slides, notices } = await loadPublishedContent();
 import { imageUrl, imageSet } from '../lib/images';
-const navigation = [['Home', '#home'], ['About', '#about'], ['Team', '#team'], ['Projects', '#projects'], ['Events', '#events'], ['Achievements', '#achievements'], ['Contact', '#contact']];
+const navigation = [['Home', '#home'], ['About', '#about'], ['Team', '#team'], ['Projects', '#projects'], ['Events', '#events'], ['Notices', '#notices'], ['Achievements', '#achievements'], ['Contact', '#contact']];
 ---
 <!doctype html>
 <html lang="en">
@@ -30,6 +31,7 @@ const navigation = [['Home', '#home'], ['About', '#about'], ['Team', '#team'], [
     <main id="main">
       <Hero slides={slides} site={site} stats={stats} members={members}/>
       <div class="container main-content">
+        <NoticeBoard notices={notices}/>
         <section class="about" id="about" aria-labelledby="about-title">
           <img class="about-image" src={imageUrl(site.aboutImage)} srcset={imageSet(site.aboutImage)} sizes="(max-width: 700px) 100vw, 38vw" alt="The GATRIX innovation lab" width="740" height="380" loading="lazy"/>
           <div class="about-copy"><p class="eyebrow line">About {site.name}</p><h2 id="about-title">{site.aboutTitle}</h2><p>{site.aboutDescription}</p><button class="button secondary" data-dialog="about-details">Learn More <Icon name="arrow" size={17}/></button></div>

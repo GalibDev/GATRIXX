@@ -7,6 +7,17 @@ import { authorizedAdmin } from '../server/admin-api.mjs';
 import { site, slides, stats, projects, members, events } from '../src/data/site.ts';
 const fixture = () => structuredClone({ site, slides, stats, projects, members, events });
 
+test('old content remains compatible and notice links and dates are validated', () => {
+  assert.deepEqual(contentSchema.parse(fixture()).notices, []);
+  const notice = { title: 'Workshop registration', date: 'Nov 27, 2026', iso: '2026-11-27', body: 'Join our next workshop.', visibility: 'visible', link: 'https://example.com/register', linkLabel: 'Register' };
+  const value = { ...fixture(), notices: [notice] };
+  assert.equal(contentSchema.parse(value).notices[0].title, notice.title);
+  for (const changes of [{ link: 'javascript:alert(1)' }, { iso: '2026-02-30' }, { visibility: 'anyone' }, { title: '' }]) {
+    assert.equal(contentSchema.safeParse({ ...value, notices: [{ ...notice, ...changes }] }).success, false);
+  }
+  assert.equal(contentSchema.safeParse({ ...value, notices: Array(31).fill(notice) }).success, false);
+});
+
 test('reference content is valid and plain text is preserved without execution', () => {
   const value = fixture(); value.projects[0].title = '<script>alert(1)</script>';
   assert.equal(contentSchema.parse(value).projects[0].title, value.projects[0].title);

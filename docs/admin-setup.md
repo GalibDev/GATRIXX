@@ -8,6 +8,7 @@ The panel at `/admin/` supports:
 - Server-side administrator UID allowlist (or an existing verified `admin: true` claim).
 - Project, team, event, slider, statistics, and site-settings editing.
 - Add, remove, reorder, and JSON export.
+- Notice board: add/edit/remove announcements with title, date, multiline details, optional HTTPS link, and visible/hidden status. Reorder notices to choose their display order. Hidden notices remain in the private draft and are excluded from the published snapshot on the next publish.
 - Cloudinary signed image upload.
 - Private draft saving with revision conflict detection.
 - Publish confirmation and Vercel deploy hook.

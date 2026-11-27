@@ -52,6 +52,16 @@ test('invalid content cannot be saved or published', async () => {
   assert.equal((await request('publishContent', { revision: 1 })).statusCode, 400);
   assert.equal(records.has('content/published'), false);
 });
+test('notice edits persist in drafts and publishing excludes hidden notices', async () => {
+  const { request, records } = setup();
+  const notice = { title: 'Team announcement', date: 'Nov 27, 2026', iso: '2026-11-27', body: 'Workshop details\nBring your ideas.', visibility: 'visible', link: '', linkLabel: 'Learn more' };
+  const draft = { ...content(), notices: [notice, { ...notice, title: 'Unreleased announcement', visibility: 'hidden' }] };
+  assert.equal((await request('saveDraft', { content: draft, revision: 0 })).statusCode, 200);
+  assert.equal((await request('getDraft')).body.data.content.notices.length, 2);
+  assert.equal((await request('publishContent', { revision: 1 })).body.data.deploymentRequested, true);
+  assert.deepEqual(records.get('content/published').content.notices, [notice]);
+  assert.equal(records.get('content/draft').content.notices.length, 2);
+});
 test('upload signing is rate limited and never returns its API secret', async () => {
   const { request, records } = setup();
   const response = await request('signImageUpload'); assert.equal(response.statusCode, 200);

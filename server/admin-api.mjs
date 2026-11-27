@@ -76,7 +76,9 @@ export function createAdminHandler({ getServices, env = process.env, fetcher = f
         await db.runTransaction(async transaction => {
           const draft = await transaction.get(db.doc('content/draft'));
           if (!draft.exists || draft.data().revision !== expected) fail(409, 'aborted', 'Draft changed. Reload and review before publishing.');
-          transaction.set(db.doc('content/published'), { content: parseContent(draft.data().content), revision: expected, publishedAt: serverTimestamp() });
+          const content = parseContent(draft.data().content);
+          content.notices = content.notices.filter(notice => notice.visibility === 'visible');
+          transaction.set(db.doc('content/published'), { content, revision: expected, publishedAt: serverTimestamp() });
         });
         let deploymentRequested = false;
         try { const response = await fetcher(hook, { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(12000) }); deploymentRequested = response.ok; } catch {}

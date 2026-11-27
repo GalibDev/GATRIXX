@@ -1,0 +1,15 @@
+---
+import type { SiteContent } from '../lib/content';
+import '../styles/notices.css';
+interface Props { notices: SiteContent['notices']; }
+const notices = Astro.props.notices.filter(notice => notice.visibility === 'visible');
+---
+<section class="notice-board" id="notices" aria-labelledby="notice-heading">
+  <div class="notice-intro"><p class="eyebrow">Stay in the loop</p><h2 id="notice-heading">Notice Board</h2><p>Announcements and updates from GATRIX.</p></div>
+  <div class="notice-list">
+    {notices.length ? notices.map((notice, index) => <details class="notice-card" open={index === 0}>
+      <summary><div><time datetime={notice.iso}>{new Date(`${notice.iso}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}</time><h3>{notice.title}</h3></div><span class="notice-expand" aria-hidden="true">+</span></summary>
+      <div class="notice-body"><p>{notice.body}</p>{notice.link && <a class="button secondary" href={notice.link} target="_blank" rel="noopener noreferrer">{notice.linkLabel}</a>}</div>
+    </details>) : <div class="notice-empty"><strong>You’re all caught up.</strong><p>No notices at the moment. Check back for team updates.</p></div>}
+  </div>
+</section>

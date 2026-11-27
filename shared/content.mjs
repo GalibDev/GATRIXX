@@ -23,6 +23,12 @@ export const contentSchema = z.object({
   projects: z.array(z.object({ title: short, category: short, image: imageSchema, description: paragraph, detail: paragraph }).strict()).max(24),
   members: z.array(z.object({ name: short, role: short, image: imageSchema }).strict()).max(60),
   events: z.array(z.object({ title: short, date: short, iso: isoDate, image: imageSchema, description: paragraph, detail: paragraph }).strict()).max(24),
+  notices: z.array(z.object({
+    title: short, date: short, iso: isoDate, body: paragraph,
+    visibility: z.enum(['visible', 'hidden']),
+    link: z.union([z.literal(''), httpsUrl]),
+    linkLabel: short,
+  }).strict()).max(30).default([]),
   stats: z.array(z.object({ icon: z.enum(['trophy', 'box', 'calendar', 'star', 'users', 'rocket']), value: short, label: short }).strict()).length(4),
 }).strict();
 

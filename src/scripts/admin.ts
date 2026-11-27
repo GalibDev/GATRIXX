@@ -3,10 +3,11 @@ import { contentSchema, imageSchema } from '../../shared/content.mjs';
 import { imageUrl } from '../lib/images';
 import type { Auth, UserCredential } from 'firebase/auth';
 
-type Section = 'projects' | 'members' | 'events' | 'slides' | 'stats' | 'site';
+type Section = 'projects' | 'members' | 'events' | 'notices' | 'slides' | 'stats' | 'site';
 type Row = Record<string, string>;
-type Field = { key: string; label: string; type?: 'textarea' | 'image' | 'email' | 'url' | 'date' | 'icon'; optional?: boolean };
+type Field = { key: string; label: string; type?: 'textarea' | 'image' | 'email' | 'url' | 'date' | 'icon' | 'visibility'; optional?: boolean };
 const descriptions: Record<Section, { title: string; single: string; help: string; max: number; fields: Field[] }> = {
+  notices: { title: 'Notices', single: 'notice', help: 'Share announcements with your visitors. Save a draft, then publish to update the notice board.', max: 30, fields: [ { key: 'title', label: 'Notice title' }, { key: 'iso', label: 'Notice date', type: 'date' }, { key: 'body', label: 'Notice details', type: 'textarea' }, { key: 'visibility', label: 'Visibility after publishing', type: 'visibility' }, { key: 'link', label: 'Optional HTTPS link', type: 'url', optional: true }, { key: 'linkLabel', label: 'Link button label' } ] },
   projects: { title: 'Projects', single: 'project', help: 'Show the ideas your team is bringing to life.', max: 24, fields: [ { key: 'title', label: 'Project title' }, { key: 'category', label: 'Category' }, { key: 'image', label: 'Project image', type: 'image' }, { key: 'description', label: 'Short description', type: 'textarea' }, { key: 'detail', label: 'Project details', type: 'textarea' } ] },
   members: { title: 'Team members', single: 'member', help: 'Introduce the people behind GATRIX.', max: 60, fields: [ { key: 'name', label: 'Full name' }, { key: 'role', label: 'Team role' }, { key: 'image', label: 'Profile photo', type: 'image' } ] },
   events: { title: 'Events', single: 'event', help: 'Keep workshops, competitions, and memories up to date.', max: 24, fields: [ { key: 'title', label: 'Event title' }, { key: 'iso', label: 'Event date', type: 'date' }, { key: 'image', label: 'Event photo', type: 'image' }, { key: 'description', label: 'Short description', type: 'textarea' }, { key: 'detail', label: 'Event details', type: 'textarea' } ] },
@@ -56,11 +57,14 @@ function fieldsFor(row: Row, index: number, heading?: HTMLElement, thumbnail?: H
   const fields = element('div', 'fields');
   for (const field of descriptions[section].fields) {
     const label = element('label', field.type === 'textarea' || field.type === 'image' ? 'field-wide' : '', field.label);
-    const control = field.type === 'textarea' ? element('textarea') : field.type === 'icon' ? element('select') : element('input');
+    const control = field.type === 'textarea' ? element('textarea') : field.type === 'icon' || field.type === 'visibility' ? element('select') : element('input');
     control.id = `${section}-${index}-${field.key}`;
     label.htmlFor = control.id;
     if (control instanceof HTMLInputElement) control.type = ['email', 'url', 'date'].includes(field.type ?? '') ? field.type! : 'text';
-    if (control instanceof HTMLSelectElement) for (const icon of ['trophy', 'box', 'calendar', 'star', 'users', 'rocket']) { const option = element('option', '', icon); option.value = icon; control.append(option); }
+    if (control instanceof HTMLSelectElement) {
+      const options = field.type === 'visibility' ? [['visible', 'Visible on website'], ['hidden', 'Hidden from website']] : ['trophy', 'box', 'calendar', 'star', 'users', 'rocket'].map(icon => [icon, icon]);
+      for (const [value, text] of options) { const option = element('option', '', text); option.value = value; control.append(option); }
+    }
     control.value = row[field.key] ?? ''; control.required = !field.optional;
     if (!(control instanceof HTMLSelectElement)) control.maxLength = field.type === 'textarea' ? 4000 : field.type === 'image' || field.type === 'url' ? 2000 : field.type === 'email' ? 254 : 140;
     control.addEventListener('input', () => {
@@ -169,7 +173,8 @@ $('#add').addEventListener('click', () => {
   if (section === 'site' || section === 'stats' || rows().length >= descriptions[section].max) return;
   const row: Row = {};
   for (const field of descriptions[section].fields) row[field.key] = field.type === 'image' ? 'robot-lab' : '';
-  if (section === 'events') { row.iso = new Date().toISOString().slice(0, 10); row.date = new Date(`${row.iso}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric', timeZone: 'UTC' }); }
+  if (section === 'events' || section === 'notices') { row.iso = new Date().toISOString().slice(0, 10); row.date = new Date(`${row.iso}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric', timeZone: 'UTC' }); }
+  if (section === 'notices') { row.visibility = 'visible'; row.linkLabel = 'Learn more'; }
   rows().push(row); markDirty(); render(); const last = $('#records').lastElementChild as HTMLDetailsElement; last.open = true; last.querySelector('input')?.focus();
 });
 document.querySelectorAll<HTMLButtonElement>('[data-section]').forEach(button => button.addEventListener('click', () => { if (!busy) { section = button.dataset.section as Section; render(); } }));
