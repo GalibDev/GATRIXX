@@ -69,7 +69,12 @@ function fieldsFor(row: Row, index: number, heading?: HTMLElement, thumbnail?: H
     if (!(control instanceof HTMLSelectElement)) control.maxLength = field.type === 'textarea' ? 4000 : field.type === 'image' || field.type === 'url' ? 2000 : field.type === 'email' ? 254 : 140;
     control.addEventListener('input', () => {
       row[field.key] = control.value;
-      if (field.key === 'iso' && /^\d{4}-\d{2}-\d{2}$/.test(control.value)) row.date = new Date(`${control.value}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric', timeZone: 'UTC' });
+      if (field.key === 'iso') {
+        const selectedDate = new Date(`${control.value}T00:00:00Z`);
+        row.date = Number.isFinite(selectedDate.getTime())
+          ? selectedDate.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric', timeZone: 'UTC' })
+          : '';
+      }
       if (heading && ['title', 'name', 'label'].includes(field.key)) heading.textContent = control.value || `Untitled ${descriptions[section].single}`;
       if (field.type === 'image' && thumbnail) updateImage(thumbnail, control.value);
       markDirty();
