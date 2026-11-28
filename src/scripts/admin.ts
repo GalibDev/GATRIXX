@@ -173,7 +173,7 @@ $('#add').addEventListener('click', () => {
   if (section === 'site' || section === 'stats' || rows().length >= descriptions[section].max) return;
   const row: Row = {};
   for (const field of descriptions[section].fields) row[field.key] = field.type === 'image' ? 'robot-lab' : '';
-  if (section === 'events' || section === 'notices') { row.iso = new Date().toISOString().slice(0, 10); row.date = new Date(`${row.iso}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric', timeZone: 'UTC' }); }
+  if (section === 'events' || section === 'notices') { row.iso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); row.date = new Date(`${row.iso}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric', timeZone: 'UTC' }); }
   if (section === 'notices') { row.visibility = 'visible'; row.linkLabel = 'Learn more'; }
   rows().push(row); markDirty(); render(); const last = $('#records').lastElementChild as HTMLDetailsElement; last.open = true; last.querySelector('input')?.focus();
 });
