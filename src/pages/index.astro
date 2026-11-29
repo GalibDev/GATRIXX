@@ -13,9 +13,9 @@ const navigation = [['Home', '#home'], ['About', '#about'], ['Team', '#team'], [
 <html lang="en">
   <head>
     <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
-    <meta name="description" content="GATRIX — a Bangladeshi robotics team bringing ideas to life through engineering, innovation, and brotherhood."/>
+    <meta name="description" content={site.description}/>
     <meta name="theme-color" content="#faf8f6"/>
-    <meta property="og:title" content="GATRIX — More Than a Team. A Brotherhood."/><meta property="og:description" content={site.description}/><meta property="og:type" content="website"/>
+    <meta property="og:title" content={`${site.name} — More Than a Team. A Brotherhood.`}/><meta property="og:description" content={site.description}/><meta property="og:type" content="website"/>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
     <title>{site.name} — More Than a Team. A Brotherhood.</title>
   </head>
