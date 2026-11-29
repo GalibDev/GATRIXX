@@ -37,6 +37,7 @@ function controls() {
   $('#login-form').querySelectorAll('button,input').forEach(el => (el as HTMLButtonElement).disabled = busy);
   $<HTMLButtonElement>('#google-login').disabled = busy || !googleSignIn;
   $<HTMLButtonElement>('#reset-password').disabled = busy || !auth;
+  $<HTMLButtonElement>('#logout').disabled = busy;
   $('#records').querySelectorAll('button,input,textarea,select').forEach(el => {
     (el as HTMLInputElement).disabled = busy || (el instanceof HTMLButtonElement && el.dataset.upload === 'true' && preview);
   });
@@ -218,7 +219,13 @@ $('#reset-password').addEventListener('click', async () => {
   if (busy) return; setBusy(true);
   try { const { sendPasswordResetEmail } = await import('firebase/auth'); await sendPasswordResetEmail(auth, email.value.trim()); message('If this account exists, a password reset email has been sent.'); } catch { message('Could not request a password reset. Please try again later.', true); } finally { setBusy(false); }
 });
-$('#logout').addEventListener('click', async () => { if (dirty && !window.confirm('Sign out and discard unsaved changes?')) return; const { signOut } = await import('firebase/auth'); await signOut(auth); });
+$('#logout').addEventListener('click', async () => {
+  if (busy || !auth || (dirty && !window.confirm('Sign out and discard unsaved changes?'))) return;
+  setBusy(true);
+  try { const { signOut } = await import('firebase/auth'); await signOut(auth); }
+  catch (error) { message(errorText(error), true); }
+  finally { setBusy(false); }
+});
 window.addEventListener('beforeunload', event => { if (dirty && !preview) event.preventDefault(); });
 async function init() {
   if (!configured) { $('#setup').hidden = false; return; }
